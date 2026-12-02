@@ -291,7 +291,12 @@ List health: `contact.auto_flagged`, `contact.marked_valid`, `contacts.lookup_co
 
 Numbers and porting: `port.completed`, `port_out.requested`, `port_out.completed`,
 `port_out.rejected`, `port_out.cancelled`, `number.activated`, `number.failed`,
-`number.requirements_required`, `number.released`.
+`number.requirements_required`, `number.released`. In preview, behind the `number_health` flag:
+`number.health_changed` (a calling number's health moved between `healthy`, `at_risk` and
+`likely_flagged`, judged from its last 3 days of outbound calls; carries `phone_number`, `status`,
+`previous_status`, `reasons` and a `window` with `calls`, `answered`, `answer_rate`,
+`avg_duration_secs`, the share of calls under 6 seconds, `blocked_calls`, `sip_6xx_calls` and
+`busy_unavailable_share`).
 
 WhatsApp: `whatsapp_account.connected`, `whatsapp_account.failed`, `whatsapp_template.approved`,
 `whatsapp_template.rejected`, `whatsapp_template.paused`.
@@ -305,10 +310,15 @@ asked for changes before sending it on, with a `note`). Ids in these payloads ar
 Calls (early access): `call.started` (answered), `call.completed` (ended — the payload's `status` is
 `completed`, `cancelled`, `declined`, `no_answer`, `busy` or `failed`, with `duration_secs`), and
 `call.recording.ready` (a recording can be fetched via `GET /api/v1/calls/:id/recording`).
+Every call payload carries `end_reason` (how the call ended on the phone network: `completed`,
+`busy`, `declined`, `no_answer`, `unavailable`, `invalid_number`, `blocked`, `rejected`,
+`network_error`, `cancelled`, `not_placed` or `ended`; `null` while live) and `sip_code` (the
+network's final response code when an outgoing call was not answered, such as 486, 480 or 608;
+`blocked` and 608 mean the call was refused as suspected spam).
 Scheduled calls: `call.scheduled` (a call was scheduled or moved; carries `scheduled_at`) and
 `call.schedule_cancelled` (it ended before it rang; the payload's hangup class says why, and `call.completed`
 follows). Call forwarding: `call.forwarded` (the phone a forwarding number rings answered; adds
-`forwarding` with `to`, `outcome`, `voicemail_taken` and `missed_call_text`), `call.missed` (nobody
+`forwarding` with `to`, `outcome`, `voicemail_taken`, `missed_call_text` and `sip_code`), `call.missed` (nobody
 answered; sent after the missed-call text was tried) and `call.voicemail` (a missed caller left a
 voicemail; adds `voicemail` with `duration_secs`, `recording_status` and `transcript`). In
 preview: `call.summarized` (an agent call's notes are ready; adds `summary` with `summary`,
