@@ -305,6 +305,15 @@ asked for changes before sending it on, with a `note`). Ids in these payloads ar
 Calls (early access): `call.started` (answered), `call.completed` (ended — the payload's `status` is
 `completed`, `cancelled`, `declined`, `no_answer`, `busy` or `failed`, with `duration_secs`), and
 `call.recording.ready` (a recording can be fetched via `GET /api/v1/calls/:id/recording`).
+Scheduled calls: `call.scheduled` (a call was scheduled or moved; carries `scheduled_at`) and
+`call.schedule_cancelled` (it ended before it rang; the payload's hangup class says why, and `call.completed`
+follows). Call forwarding: `call.forwarded` (the phone a forwarding number rings answered; adds
+`forwarding` with `to`, `outcome`, `voicemail_taken` and `missed_call_text`), `call.missed` (nobody
+answered; sent after the missed-call text was tried) and `call.voicemail` (a missed caller left a
+voicemail; adds `voicemail` with `duration_secs`, `recording_status` and `transcript`). In
+preview: `call.summarized` (an agent call's notes are ready; adds `summary` with `summary`,
+`caller_intent`, `outcome`, `next_steps`, `sentiment` and `follow_up_at`) and `call.transferred` (an
+agent handed the caller to a person who accepted; adds `handover`).
 
 Short codes (early access): `short_code.action_required`, `short_code.rejected`, `short_code.filed`
 and `short_code.live`, tracking an application through Sendly's review, the carrier filing, and
