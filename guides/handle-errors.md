@@ -98,6 +98,12 @@ all: the `from` is dropped, the verified sender ID is used, and the substitution
 `warning` on the `201`. Only US and Canada treat it as `invalid_from_number`. If you rely on
 `from`, assert on `warning`, not just on the status code.
 
+## Message length
+
+| HTTP | `error` | Meaning | Recovery |
+| --- | --- | --- | --- |
+| 400 | `message_too_long` | The SMS would be more than 10 parts, which carriers refuse. Nothing is sent or charged. One emoji or curly quote switches the whole text to Unicode, 67 characters per part instead of 153 | `message` names those characters and the part count without them, also in `unicodeCharacters` and `partsWithoutUnicode`. Remove them or shorten the text. A batch is refused whole, and `message` starts with the recipient's index |
+
 ## Compliance blocks
 
 | HTTP | `error` / `code` | Meaning | Recovery |
@@ -195,6 +201,7 @@ visible on `GET /api/v1/messages/{id}` and as `error_code` in the `message.faile
 | `E023` | URL blocked by carrier | Replace the link. Public shorteners are the usual cause |
 | `E028` | Sending network temporarily unavailable | The message may not have been sent, and its credits were refunded. Not retried automatically: check whether the recipient got it before you send it again |
 | `E029` | Toll-free number not verified | Permanent, not retried, credits refunded. Send from a verified number, or wait for the toll-free verification to be approved |
+| `E030` | Message too long | Permanent, not retried. The text was over 10 SMS parts. Shorten it, or remove the emoji and other characters that switch it to Unicode |
 
 Transient codes are retried for you when durable retry is enabled for the account, and the message
 sits in `retrying` while that happens. Do not resend a message in `retrying`: you will duplicate it.
